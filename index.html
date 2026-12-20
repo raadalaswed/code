@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Authentication &amp; Security Lab</title>
+<meta name="description" content="Explore authentication, password hashing, and multi-factor authentication through interactive Python examples.">
+<style>
+:root{--bg:#0a0e13;--p:#111820;--p2:#0c1218;--b:#1e2a36;--t:#d6dee8;--m:#7d8b9d;--g:#22d3a0;--bl:#38bdf8;--r:#f87171;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--fs:13.5px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--t);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--bl);outline-offset:2px}
+
+header{position:sticky;top:0;z-index:20;background:rgba(10,14,19,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--b)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.brand svg{width:26px;height:26px}
+nav{display:flex;gap:18px;font-size:14px;color:var(--m)}
+nav a:hover{color:var(--g)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--b);background:var(--p);color:var(--t);padding:7px 14px;border-radius:6px;font-size:14px;font-weight:600;transition:border-color .15s,color .15s,background .15s}
+.btn:hover{border-color:var(--g);color:var(--g)}
+.btn.primary{background:var(--g);border-color:var(--g);color:#04130e}
+.btn.primary:hover{background:#3be6b4;color:#04130e}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ok{border-color:var(--g);color:var(--g)}
+
+/* Quick copy (first screen) */
+#quick{padding:44px 0 36px}
+#quick h2{margin:0 0 4px;font-size:22px}
+#quick p.sub{margin:0 0 20px;color:var(--m);font-size:15px}
+.qlist{display:grid;gap:10px}
+.qrow{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--p);border:1px solid var(--b);border-left:3px solid var(--g);border-radius:8px;padding:14px 16px}
+.qrow span{font-weight:600}
+.qrow small{display:block;color:var(--m);font-weight:400;font-size:13px;font-family:var(--mono)}
+
+/* Hero */
+.hero{padding:64px 0 40px;border-top:1px solid var(--b)}
+.hero h1{margin:0 0 12px;font-size:clamp(28px,5vw,44px);line-height:1.15;letter-spacing:-.02em}
+.hero p{margin:0;max-width:60ch;color:var(--m);font-size:18px}
+
+/* Code cards */
+section.block{padding:28px 0}
+.sec-title{margin:0 0 20px;font-size:14px;color:var(--m);font-weight:600}
+.card{margin-bottom:28px}
+.card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+.card-h h3{margin:0;font-size:20px}
+.card p{margin:4px 0 0;color:var(--m);font-size:15px;max-width:65ch}
+.win{border:1px solid var(--b);border-radius:10px;overflow:hidden;background:var(--p2);box-shadow:0 0 0 1px rgba(34,211,160,.06),0 10px 30px rgba(0,0,0,.35)}
+.win-bar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--p);border-bottom:1px solid var(--b);font:12px var(--mono);color:var(--m)}
+.win-bar i{width:10px;height:10px;border-radius:50%;background:#2a3644;display:inline-block}
+.win-bar b{margin-left:8px;font-weight:500}
+
+/* Editor / code view */
+.ed{display:flex;overflow:auto;max-height:460px;background:var(--p2)}
+.gut{position:sticky;left:0;z-index:1;margin:0;padding:14px 10px 14px 14px;background:var(--p2);border-right:1px solid var(--b);color:#4a596b;text-align:right;user-select:none;font:var(--fs)/1.6 var(--mono)}
+.cell{display:grid;flex:1 0 auto;min-width:0}
+.hl,#ta{grid-area:1/1;margin:0;padding:14px 18px 14px 14px;border:0;font:var(--fs)/1.6 var(--mono);white-space:pre;tab-size:4;letter-spacing:0}
+.hl{color:var(--t);pointer-events:none}
+#ta{background:transparent;color:transparent;caret-color:#fff;resize:none;overflow:hidden;outline:0;width:100%;height:100%}
+#ta::selection{background:rgba(56,189,248,.3)}
+.k{color:#c4a7ff}.b{color:var(--bl)}.f{color:#7ee0b5}.s{color:#9be28a}.c{color:#5f6f82;font-style:italic}.n{color:#f2b97a}
+
+/* Playground */
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:12px}
+.bar .grp{display:flex;flex-wrap:wrap;gap:8px}
+.btn.on{border-color:var(--bl);color:var(--bl)}
+.con-h{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;background:var(--p);border-top:1px solid var(--b);border-bottom:1px solid var(--b);font:12px var(--mono);color:var(--m)}
+.con-h .grp{display:flex;gap:12px;align-items:center}
+.pill{padding:1px 8px;border-radius:10px;border:1px solid var(--b)}
+.pill.ready{color:var(--g);border-color:var(--g)}
+.pill.loading{color:var(--bl);border-color:var(--bl)}
+.pill.error{color:var(--r);border-color:var(--r)}
+.lnk{background:none;border:0;color:var(--m);font:inherit;padding:0}
+.lnk:hover{color:var(--g)}
+.con{margin:0;height:280px;overflow:auto;padding:12px 14px;background:#080c10;font:var(--fs)/1.6 var(--mono);white-space:pre-wrap;word-break:break-word;cursor:text}
+.err{color:var(--r)}.sys{color:var(--m)}.prm{color:var(--bl)}.ech{color:var(--g)}
+.cin{background:transparent;border:0;border-bottom:1px solid var(--g);color:var(--g);font:inherit;outline:0;width:min(60%,260px);padding:0 2px}
+
+footer{margin-top:40px;padding:24px 0;border-top:1px solid var(--b);text-align:center;color:var(--m);font-size:14px}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--g);color:#04130e;padding:9px 18px;border-radius:8px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:600px){
+ nav{gap:12px}
+ .hero{padding:44px 0 24px}
+ .hero p{font-size:16px}
+ .card-h{flex-direction:column}
+ .qrow{padding:12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="wrap">
+  <a class="brand" href="#top" aria-label="Cybersecurity Learning Lab">
+   <svg viewBox="0 0 24 24" fill="none" stroke="#22d3a0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5l8-3z"/><rect x="9" y="10.5" width="6" height="5" rx="1"/><path d="M10.5 10.5V9a1.5 1.5 0 013 0v1.5"/></svg>
+   <span>AuthLab</span>
+  </a>
+  <nav><a href="#codes">Codes</a><a href="#playground">Playground</a></nav>
+ </div>
+</header>
+
+<main id="top">
+ <section id="quick">
+  <div class="wrap">
+   <h2>Copy a code</h2>
+   <p class="sub">Press Copy to copy the full Python code straight to your clipboard.</p>
+   <div class="qlist" id="qlist"></div>
+  </div>
+ </section>
+
+ <section class="hero">
+  <div class="wrap">
+   <h1>Python Authentication &amp; Security Lab</h1>
+   <p>Explore authentication, password hashing, and multi-factor authentication through interactive Python examples.</p>
+  </div>
+ </section>
+
+ <section class="block" id="codes">
+  <div class="wrap">
+   <h2 class="sec-title">Code examples</h2>
+   <div id="cards"></div>
+  </div>
+ </section>
+
+ <section class="block" id="playground">
+  <div class="wrap">
+   <h2 class="sec-title">Python Code Playground</h2>
+   <div class="bar">
+    <div class="grp" id="loaders"></div>
+    <div class="grp">
+     <button class="btn primary" id="run">Run</button>
+     <button class="btn" id="clear">Clear</button>
+     <button class="btn" id="reset">Reset Code</button>
+    </div>
+   </div>
+   <div class="win">
+    <div class="win-bar"><i></i><i></i><i></i><b id="fname">main.py</b></div>
+    <div class="ed" id="ed">
+     <pre class="gut" id="gut"></pre>
+     <div class="cell">
+      <pre class="hl" id="hl" aria-hidden="true"></pre>
+      <textarea id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Python code editor"></textarea>
+     </div>
+    </div>
+    <div class="con-h">
+     <span>Output Console</span>
+     <span class="grp"><span class="pill" id="status">Python: idle</span><button class="lnk" id="clearOut">Clear output</button></span>
+    </div>
+    <pre class="con" id="con" tabindex="0" aria-live="polite"></pre>
+   </div>
+  </div>
+ </section>
+</main>
+
+<footer><div class="wrap">Cybersecurity Learning Lab</div></footer>
+<div id="toast" role="status">Copied Successfully</div>
+
+<script type="text/plain" id="code1">correct_username = "admin"
+correct_password = "12345"
+
+username = input("Enter username: ")
+password = input("Enter password: ")
+
+if username == correct_username and password == correct_password:
+    print("Login successful!")
+    print("Welcome,", username)
+else:
+    print("Login failed!")
+    print("Incorrect username or password.")</script>
+
+<script type="text/plain" id="code2">import hashlib
+import os
+
+password = input("Enter password: ")
+
+salt = os.urandom(16)
+
+hashed = hashlib.sha256(salt + password.encode()).hexdigest()
+
+print("\nSalt:", salt.hex())
+print("Hashed password:", hashed)
+
+login = input("\nEnter password again: ")
+
+check = hashlib.sha256(salt + login.encode()).hexdigest()
+
+if check == hashed:
+    print("Login successful!")
+else:
+    print("Wrong password!")</script>
+
+<script type="text/plain" id="code3">import hmac, hashlib, struct, time, base64
+
+USERNAME, PASSWORD = "student", "12345"
+SECRET_KEY = "JBSWY3DPEHPK3PXP"
+
+def totp():
+    key = base64.b32decode(SECRET_KEY)
+    msg = struct.pack(">Q", int(time.time()) // 30)
+    h = hmac.new(key, msg, hashlib.sha1).digest()
+    o = struct.unpack(">I", h[-1] & 15)[0] & 0x7FFFFFFF
+    n = o % 1000000
+    return str(n).zfill(6)
+
+print("=== MFA Login ===")
+u, p = input("Username: "), input("Password: ")
+
+if u == USERNAME and p == PASSWORD:
+    print("Password: Correct")
+    print("Test OTP:", totp())
+    otp = input("Enter OTP: ")
+    print("Login successful. Access granted." if hmac.compare_digest(otp, totp())
+          else "Invalid OTP. Access denied.")
+else:
+    print("Invalid username or password. Access denied.")</script>
+
+<script type="text/plain" id="bootpy">
+import ast, sys, inspect, traceback, linecache
+
+def _transform(src):
+    tree = ast.parse(src, filename='<playground>')
+    def is_input(n):
+        return isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == 'input'
+    def calls_async(n, asyncs):
+        return isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in asyncs
+    funcs = [n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
+    asyncs = set()
+    changed = True
+    while changed:
+        changed = False
+        for f in funcs:
+            if f.name in asyncs:
+                continue
+            for n in ast.walk(f):
+                if is_input(n) or calls_async(n, asyncs):
+                    asyncs.add(f.name)
+                    changed = True
+                    break
+    class T(ast.NodeTransformer):
+        def visit_Call(self, node):
+            self.generic_visit(node)
+            if is_input(node):
+                node.func = ast.copy_location(ast.Name('_ainput', ast.Load()), node.func)
+                return ast.copy_location(ast.Await(value=node), node)
+            if calls_async(node, asyncs):
+                return ast.copy_location(ast.Await(value=node), node)
+            return node
+        def visit_FunctionDef(self, node):
+            self.generic_visit(node)
+            if node.name in asyncs:
+                kw = dict(name=node.name, args=node.args, body=node.body,
+                          decorator_list=node.decorator_list, returns=node.returns)
+                if 'type_params' in ast.AsyncFunctionDef._fields:
+                    kw['type_params'] = getattr(node, 'type_params', [])
+                return ast.copy_location(ast.AsyncFunctionDef(**kw), node)
+            return node
+    tree = T().visit(tree)
+    ast.fix_missing_locations(tree)
+    return tree
+
+async def _ainput(prompt=''):
+    sys.stdout.flush()
+    return str(await _ainput_js(str(prompt)))
+
+async def _run_user(src):
+    ns = {'__name__': '__main__', '_ainput': _ainput}
+    linecache.cache['<playground>'] = (len(src), None, src.splitlines(True), '<playground>')
+    try:
+        tree = _transform(src)
+        code = compile(tree, '<playground>', 'exec', flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
+        r = eval(code, ns)
+        if inspect.isawaitable(r):
+            await r
+    except SystemExit:
+        pass
+    except BaseException as e:
+        tb = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == '<playground>']
+        msg = ''
+        if tb:
+            msg += 'Traceback (most recent call last):\n' + ''.join(traceback.format_list(tb))
+        msg += ''.join(traceback.format_exception_only(type(e), e))
+        sys.stdout.flush()
+        sys.stderr.write(msg)
+        sys.stderr.flush()
+    finally:
+        sys.stdout.flush()
+</script>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var PYURL="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+
+var CODES=[
+ {t:"Username/Password Authentication",d:"A basic login check that compares the entered credentials with stored values. A simple starting point for understanding authentication."},
+ {t:"Password Hashing (Salt + SHA-256)",d:"Hashes a password with a random 16-byte salt using SHA-256, then verifies a second entry by recomputing the hash."},
+ {t:"Multi-Factor Authentication (MFA + TOTP)",d:"Adds a time-based one-time password (TOTP, 30-second window) as a second factor after the password check."}
+].map(function(c,i){
+ c.id=i+1;
+ c.src=document.getElementById("code"+(i+1)).textContent.replace(/^\n+|\s+$/g,"");
+ c.lines=c.src.split("\n").length;
+ return c;
+});
+
+/* ---------- helpers ---------- */
+function esc(s){return s.replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+var KW=/^(import|from|as|if|elif|else|def|return|for|in|while|and|or|not|is|True|False|None|try|except|finally|class|with|pass|break|continue|lambda|await|async|raise)$/;
+var BI=/^(print|input|len|int|str|bytes|range|open|float|list|dict|set|tuple|bool)$/;
+function hl(src){
+ var re=/(#[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|([A-Za-z_]\w*)|(\b0x[0-9a-fA-F]+\b|\b\d+\b)/g,out="",last=0,m;
+ while((m=re.exec(src))){
+  out+=esc(src.slice(last,m.index));
+  var t=esc(m[0]);
+  if(m[1])out+='<span class="c">'+t+'</span>';
+  else if(m[2])out+='<span class="s">'+t+'</span>';
+  else if(m[3]){
+   if(KW.test(m[3]))out+='<span class="k">'+t+'</span>';
+   else if(BI.test(m[3]))out+='<span class="b">'+t+'</span>';
+   else if(src.charAt(re.lastIndex)==="(")out+='<span class="f">'+t+'</span>';
+   else out+=t;
+  }else out+='<span class="n">'+t+'</span>';
+  last=re.lastIndex;
+ }
+ return out+esc(src.slice(last));
+}
+function nums(n){var a=[];for(var i=1;i<=n;i++)a.push(i);return a.join("\n")}
+
+var toastT;
+function toast(msg){var t=$("#toast");t.textContent=msg||"Copied Successfully";t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show")},1800)}
+function copyText(text){
+ if(navigator.clipboard&&window.isSecureContext){
+  return navigator.clipboard.writeText(text).then(function(){return true},function(){return legacyCopy(text)});
+ }
+ return Promise.resolve(legacyCopy(text));
+}
+function legacyCopy(text){
+ var a=document.createElement("textarea");
+ a.value=text;a.setAttribute("readonly","");
+ a.style.cssText="position:fixed;top:0;left:0;opacity:0;font-size:16px";
+ document.body.appendChild(a);a.focus();a.select();a.setSelectionRange(0,text.length);
+ var ok=false;try{ok=document.execCommand("copy")}catch(e){}
+ a.remove();return ok;
+}
+function doCopy(btn,idx){
+ copyText(CODES[idx].src).then(function(ok){
+  if(ok){
+   var old=btn.textContent;btn.textContent="Copied";btn.classList.add("ok");
+   setTimeout(function(){btn.textContent=old;btn.classList.remove("ok")},1500);
+   toast("Copied Successfully");
+  }else toast("Copy failed. Select the code manually.");
+ });
+}
+
+/* ---------- quick copy + cards ---------- */
+CODES.forEach(function(c,i){
+ var row=document.createElement("div");row.className="qrow";
+ row.innerHTML='<span>'+c.t+'<small>code_'+c.id+'.py</small></span>';
+ var b=document.createElement("button");b.className="btn primary";b.textContent="Copy";b.setAttribute("aria-label","Copy "+c.t);
+ b.addEventListener("click",function(){doCopy(b,i)});
+ row.appendChild(b);$("#qlist").appendChild(row);
+
+ var card=document.createElement("article");card.className="card";
+ card.innerHTML='<div class="card-h"><div><h3>'+c.id+". "+c.t+'</h3><p>'+c.d+'</p></div></div>'+
+  '<div class="win"><div class="win-bar"><i></i><i></i><i></i><b>code_'+c.id+'.py</b></div>'+
+  '<div class="ed"><pre class="gut">'+nums(c.lines)+'</pre><div class="cell"><pre class="hl">'+hl(c.src)+'</pre></div></div></div>';
+ var cb=document.createElement("button");cb.className="btn";cb.textContent="Copy Code";
+ cb.addEventListener("click",function(){doCopy(cb,i)});
+ card.querySelector(".card-h").appendChild(cb);
+ $("#cards").appendChild(card);
+});
+
+/* ---------- playground editor ---------- */
+var ta=$("#ta"),hlEl=$("#hl"),gut=$("#gut"),con=$("#con"),current=0;
+function refresh(){
+ var v=ta.value;
+ hlEl.innerHTML=hl(v)+"\n";
+ gut.textContent=nums(v.split("\n").length);
+}
+function load(i){
+ current=i;ta.value=CODES[i].src;refresh();
+ $("#fname").textContent="code_"+CODES[i].id+".py";
+ [].forEach.call(document.querySelectorAll("#loaders .btn"),function(b,k){b.classList.toggle("on",k===i)});
+}
+CODES.forEach(function(c,i){
+ var b=document.createElement("button");b.className="btn";b.textContent="Load Code "+c.id;b.title=c.t;
+ b.addEventListener("click",function(){load(i)});$("#loaders").appendChild(b);
+});
+ta.addEventListener("input",refresh);
+ta.addEventListener("keydown",function(e){
+ if(e.key==="Tab"){
+  e.preventDefault();
+  var s=ta.selectionStart,en=ta.selectionEnd;
+  ta.value=ta.value.slice(0,s)+"    "+ta.value.slice(en);
+  ta.selectionStart=ta.selectionEnd=s+4;refresh();
+ }
+});
+$("#clear").addEventListener("click",function(){ta.value="";refresh();ta.focus()});
+$("#reset").addEventListener("click",function(){load(current)});
+$("#clearOut").addEventListener("click",function(){con.textContent=""});
+load(0);
+
+/* ---------- console ---------- */
+function out(text,cls){
+ var s=document.createElement("span");
+ if(cls)s.className=cls;
+ s.textContent=text;
+ var inp=con.querySelector(".cin");
+ con.insertBefore(s,inp||null);
+ con.scrollTop=con.scrollHeight;
+}
+function ask(prompt){
+ return new Promise(function(res){
+  if(prompt)out(prompt,"prm");
+  var i=document.createElement("input");
+  i.className="cin";i.type="text";i.autocomplete="off";i.spellcheck=false;
+  i.setAttribute("aria-label","Program input");
+  con.appendChild(i);i.focus();con.scrollTop=con.scrollHeight;
+  i.addEventListener("keydown",function(e){
+   if(e.key==="Enter"){
+    e.preventDefault();
+    var v=i.value,s=document.createElement("span");
+    s.className="ech";s.textContent=v+"\n";
+    i.replaceWith(s);res(v);
+   }
+  });
+ });
+}
+con.addEventListener("click",function(){var i=con.querySelector(".cin");if(i&&!window.getSelection().toString())i.focus()});
+
+/* ---------- Pyodide ---------- */
+var py=null,loading=null,running=false;
+function setStatus(k,txt){var s=$("#status");s.className="pill "+k;s.textContent="Python: "+txt}
+function loadPy(){
+ if(loading)return loading;
+ setStatus("loading","loading...");
+ loading=(function(){
+  return new Promise(function(res,rej){
+   if(window.loadPyodide)return res();
+   var s=document.createElement("script");
+   s.src=PYURL+"pyodide.js";s.onload=res;
+   s.onerror=function(){rej(new Error("Could not load Pyodide from the CDN. Check your internet connection and try again."))};
+   document.head.appendChild(s);
+  }).then(function(){return loadPyodide({indexURL:PYURL})}).then(function(p){
+   py=p;
+   var dec=new TextDecoder(),decE=new TextDecoder();
+   py.setStdout({write:function(b){out(dec.decode(b,{stream:true}));return b.length}});
+   py.setStderr({write:function(b){out(decE.decode(b,{stream:true}),"err");return b.length}});
+   py.globals.set("_ainput_js",ask);
+   return py.runPythonAsync(document.getElementById("bootpy").textContent);
+  }).then(function(){setStatus("ready","ready");return py});
+ })();
+ loading.catch(function(){loading=null;setStatus("error","failed to load")});
+ return loading;
+}
+if("IntersectionObserver" in window){
+ var io=new IntersectionObserver(function(e){
+  if(e[0].isIntersecting){io.disconnect();loadPy().catch(function(){})}
+ },{rootMargin:"500px"});
+ io.observe($("#playground"));
+}
+
+$("#run").addEventListener("click",function(){
+ if(running)return;
+ running=true;$("#run").disabled=true;
+ con.textContent="";
+ var src=ta.value;
+ var first=!py;
+ if(first)out("Loading Python runtime (first run only)...\n","sys");
+ loadPy().then(function(){
+  if(first)con.textContent="";
+  return py.globals.get("_run_user")(src);
+ }).then(function(){
+  out("\n[Process finished]\n","sys");
+ }).catch(function(e){
+  out(String(e&&e.message?e.message:e)+"\n","err");
+ }).then(function(){
+  var i=con.querySelector(".cin");if(i)i.remove();
+  running=false;$("#run").disabled=false;
+ });
+});
+})();
+</script>
+</body>
+</html>
