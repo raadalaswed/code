@@ -207,9 +207,9 @@ def totp():
     key = base64.b32decode(SECRET_KEY)
     msg = struct.pack(">Q", int(time.time()) // 30)
     h = hmac.new(key, msg, hashlib.sha1).digest()
-    o = struct.unpack(">I", h[-1] & 15)[0] & 0x7FFFFFFF
-    n = o % 1000000
-    return str(n).zfill(6)
+    o = h[-1] & 15
+    n = struct.unpack(">I", h[o:o+4])[0] & 0x7FFFFFFF
+    return str(n % 1000000).zfill(6)
 
 print("=== MFA Login ===")
 u, p = input("Username: "), input("Password: ")
