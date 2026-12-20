@@ -188,6 +188,14 @@
     background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
     padding: 12px 16px;
   }
+  .explain li p { margin: 0; }
+  .explain .ar {
+    direction: rtl; text-align: right;
+    color: var(--muted); font-size: .98rem; line-height: 1.8;
+    margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line);
+  }
+  .explain h2 .ar-title { display: block; direction: rtl; text-align: right; font-size: 1.1rem; color: var(--muted); font-weight: 500; margin-top: 2px; }
+  .notice .ar { direction: rtl; text-align: right; margin: 8px 0 0; }
   code.inl { font-family: var(--mono); font-size: .88em; color: var(--green); background: #0f1a15; padding: 2px 6px; border-radius: 4px; }
 
   footer { border-top: 1px solid var(--line); background: var(--panel); text-align: center; padding: 22px 20px; color: var(--muted); font-size: .92rem; }
@@ -258,22 +266,36 @@
             <div class="lbl">Keystrokes recorded</div>
           </div>
           <button class="btn btn-ghost" id="clearBtn" type="button">Clear</button>
-          <p class="notice">
-            This is a JavaScript simulation of the program, not a real run of the Tkinter library.
-            Keys are recorded only inside the demo field. Nothing is stored or sent anywhere.
-          </p>
+          <div class="notice">
+            <p>This is a JavaScript simulation of the program, not a real run of the Tkinter library. Keys are recorded only inside the demo field. Nothing is stored or sent anywhere.</p>
+          </div>
         </div>
       </div>
     </section>
 
     <section class="explain">
-      <h2>How the code works</h2>
+      <h2>How the code works <span class="ar-title" lang="ar" dir="rtl">كيف يعمل الكود</span></h2>
       <ul>
-        <li>Tkinter creates the application window.</li>
-        <li>An <code class="inl">Entry</code> widget receives the typed text.</li>
-        <li>The <code class="inl">&lt;KeyPress&gt;</code> event detects each key press in that field.</li>
-        <li>A <code class="inl">Listbox</code> displays the recorded keys, one per line.</li>
-        <li>The <code class="inl">record_key</code> function handles each event and adds its key name to the list.</li>
+        <li>
+          <p>Tkinter builds the app window: <code class="inl">tk.Tk()</code> creates it, and <code class="inl">title()</code> and <code class="inl">geometry()</code> set its title and size (500×400).</p>
+          <p class="ar" lang="ar" dir="rtl">تبني مكتبة Tkinter نافذة التطبيق: الدالة <code class="inl" dir="ltr">tk.Tk()</code> تنشئ النافذة، والدالتان <code class="inl" dir="ltr">title()</code> و<code class="inl" dir="ltr">geometry()</code> تحددان عنوانها وحجمها (500×400).</p>
+        </li>
+        <li>
+          <p>The <code class="inl">Entry</code> widget is the text field that receives what you type, and <code class="inl">focus()</code> places the cursor in it right away.</p>
+          <p class="ar" lang="ar" dir="rtl">عنصر <code class="inl" dir="ltr">Entry</code> هو حقل النص الذي يستقبل ما تكتبه، والدالة <code class="inl" dir="ltr">focus()</code> تضع المؤشر فيه فور فتح النافذة.</p>
+        </li>
+        <li>
+          <p><code class="inl">bind("&lt;KeyPress&gt;", record_key)</code> tells Tkinter to call <code class="inl">record_key</code> each time a key is pressed inside that field.</p>
+          <p class="ar" lang="ar" dir="rtl">السطر <code class="inl" dir="ltr">bind("&lt;KeyPress&gt;", record_key)</code> يطلب من Tkinter استدعاء الدالة <code class="inl" dir="ltr">record_key</code> عند كل ضغطة مفتاح داخل هذا الحقل.</p>
+        </li>
+        <li>
+          <p>The <code class="inl">Listbox</code> shows the log: every recorded key name is added as a new line at the end of the list.</p>
+          <p class="ar" lang="ar" dir="rtl">عنصر <code class="inl" dir="ltr">Listbox</code> يعرض السجل: يُضاف اسم كل مفتاح مسجَّل كسطر جديد في نهاية القائمة.</p>
+        </li>
+        <li>
+          <p>The <code class="inl">record_key</code> function handles each event: it reads <code class="inl">event.keysym</code> (the key's name, such as <code class="inl">a</code> or <code class="inl">space</code>) and inserts it into the list.</p>
+          <p class="ar" lang="ar" dir="rtl">الدالة <code class="inl" dir="ltr">record_key</code> تعالج كل حدث: تقرأ <code class="inl" dir="ltr">event.keysym</code> (اسم المفتاح، مثل <code class="inl" dir="ltr">a</code> أو <code class="inl" dir="ltr">space</code>) وتضيفه إلى القائمة.</p>
+        </li>
       </ul>
     </section>
 
@@ -284,31 +306,24 @@
 
 <script type="text/plain" id="pySource">
 import tkinter as tk
-
 def record_key(event):
     key = event.keysym
     log.insert(tk.END, f"{key}\n")
-
 window = tk.Tk()
 window.title("Keylogger - Educational Demo")
 window.geometry("500x400")
-
 label = tk.Label(
     window,
     text="اكتب هنا لتجربة تسجيل ضغطات المفاتيح",
     font=("Arial", 14)
 )
 label.pack(pady=10)
-
 text_box = tk.Entry(window, width=50, font=("Arial", 14))
 text_box.pack(pady=10)
 text_box.focus()
-
 log = tk.Listbox(window, width=50, height=12)
 log.pack(pady=10)
-
 text_box.bind("<KeyPress>", record_key)
-
 window.mainloop()
 </script>
 
