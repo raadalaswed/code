@@ -196,6 +196,11 @@
   }
   .explain h2 .ar-title { display: block; direction: rtl; text-align: right; font-size: 1.1rem; color: var(--muted); font-weight: 500; margin-top: 2px; }
   .notice .ar { direction: rtl; text-align: right; margin: 8px 0 0; }
+  .run-box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .run-box ol { margin: 0 0 18px; padding-left: 1.3em; color: var(--muted); }
+  .run-box li { margin-bottom: 4px; }
+  .run-box .copy-row { margin: 0; }
+  a.btn { display: inline-block; text-decoration: none; text-align: center; }
   code.inl { font-family: var(--mono); font-size: .88em; color: var(--green); background: #0f1a15; padding: 2px 6px; border-radius: 4px; }
 
   footer { border-top: 1px solid var(--line); background: var(--panel); text-align: center; padding: 22px 20px; color: var(--muted); font-size: .92rem; }
@@ -299,6 +304,22 @@
       </ul>
     </section>
 
+    <section id="run">
+      <h2>Run it yourself</h2>
+      <p class="sub">Tkinter opens a real desktop window, so it can't run inside a web page. Use an online Python editor that supports Tkinter.</p>
+      <div class="run-box">
+        <ol>
+          <li>Press the button. The code is copied and Online Python opens in a new tab.</li>
+          <li>Paste the code into the editor and press Run.</li>
+          <li>Type in the window's text field to see the keys appear in the list.</li>
+        </ol>
+        <div class="copy-row">
+          <a class="btn btn-primary" id="runLink" href="https://www.online-python.com/tkinter" target="_blank" rel="noopener noreferrer">Copy Code &amp; Open Online Python</a>
+          <span class="toast" id="toast2" role="status" aria-live="polite">Code copied. Paste it in the editor.</span>
+        </div>
+      </div>
+    </section>
+
   </div>
 </main>
 
@@ -361,12 +382,11 @@ window.mainloop()
   }).join("");
 
   /* ---------- Copy to clipboard ---------- */
-  var toast = document.getElementById("toast");
   var toastTimer;
-  function showToast() {
-    toast.classList.add("show");
+  function showToast(el) {
+    el.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 2200);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2600);
   }
   function fallbackCopy(text) {
     var ta = document.createElement("textarea");
@@ -383,14 +403,20 @@ window.mainloop()
     document.body.removeChild(ta);
     return ok;
   }
-  document.getElementById("copyBtn").addEventListener("click", function () {
+  function copySource(toastEl) {
     if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(source).then(showToast, function () {
-        if (fallbackCopy(source)) showToast();
+      navigator.clipboard.writeText(source).then(function () { showToast(toastEl); }, function () {
+        if (fallbackCopy(source)) showToast(toastEl);
       });
     } else if (fallbackCopy(source)) {
-      showToast();
+      showToast(toastEl);
     }
+  }
+  document.getElementById("copyBtn").addEventListener("click", function () {
+    copySource(document.getElementById("toast"));
+  });
+  document.getElementById("runLink").addEventListener("click", function () {
+    copySource(document.getElementById("toast2"));   // link still opens normally
   });
 
   /* ---------- Key logger simulation (demo field only) ---------- */
